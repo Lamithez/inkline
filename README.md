@@ -51,7 +51,7 @@ tectonic main.tex
 
 ## 公开写作接口
 
-标准命令优先；模板仅提供五项有明确排版作用的接口：
+正文可使用标准 Beamer 命令。墨线提供以下排版接口。
 
 | 接口 | 用途 |
 | --- | --- |
@@ -59,6 +59,10 @@ tectonic main.tex
 | `\inksource{出处}` | 图表来源与简短出处 |
 | `\inkcontents` | 自适应目录 |
 | `inkpoints` 环境 | 间距较宽松的有序要点 |
+| `\inkheading{标题}` | 无背景的页内小标题 |
+| `inkgroup` 环境 | 带页内小标题的内容分组 |
+| `\inkspacing{键=值}` | 调整段落、分组、列表、图表、题注与注释间距 |
+| `\inkimage[注释]{路径}` | 按单页剩余空间等比居中图片 |
 | `Y` 列类型 | `tabularx` 中左对齐、自动分配宽度的列 |
 
 ### 段落注释
@@ -96,11 +100,26 @@ tectonic main.tex
 \end{frame}
 ```
 
-目录默认单栏；超出高度后选择章节分界，形成顶部对齐、较均衡的双栏。双栏仍超高时按单栏续页，不缩小字号或隐藏条目。长条目采用悬挂缩进。`allowframebreaks` 是目录续页所必需的。
+目录默认单栏；超出高度后选择章节分界，形成顶部对齐、较均衡的双栏。双栏仍超高时按单栏续页，不缩小字号或隐藏条目。长条目采用悬挂缩进和统一行距，续页时尽量将章节标题与首个小节排在同一页。`allowframebreaks` 是目录续页所必需的。
 
 要关闭目录页，从 `main.tex` 删除或注释掉上例中包含 `\inkcontents` 的整个 `frame` 环境。
 
 `inkpoints` 的写法与 `enumerate` 相同，提供顶部留白和较宽的条目间距；密集列表使用标准 `enumerate` 或 `itemize` 即可。
+
+### 页内分组与间距
+
+```latex
+\begin{frame}{研究设计}
+  \inkheading{研究问题}
+  哪些因素影响结果？
+
+  \begin{inkgroup}{验证方法}
+    在同一数据集上比较各方案。
+  \end{inkgroup}
+\end{frame}
+```
+
+页内小标题不进入目录。`inkgroup` 支持正文、列表与公式；在允许续页的 frame 中，分组内容可自然分页。可在导言区用 `\inkspacing{paragraph=0.55em,group=0.9em,item=0.4em}` 调整间距，完整参数见 [spacing.tex](inkline/spacing.tex)。窄栏和 Block 的列表会使用更紧凑的条目间距。
 
 ## Block：有标题与无标题
 
@@ -123,6 +142,16 @@ tectonic main.tex
 无标题时不保留空白标题高度；字体、背景色和内边距仍按块类型生效。仍需提供标题参数 `{}`，因为这是 Beamer 环境的标准语法。
 
 ## 图片、表格与强调
+
+以一幅图作为普通 frame 的唯一正文时，使用 `\inkimage`。
+
+```latex
+\begin{frame}{系统总览}
+  \inkimage[说明图中各模块的关系。]{figures/overview.pdf}
+\end{frame}
+```
+
+图片按标题、副标题、页脚、脚注和可选注释之外的可用空间等比居中。省略方括号即可隐藏底部注释。`\inkimage` 用于普通单页 frame，分栏或图文混排继续使用原生插图命令。
 
 使用原生图片命令指定宽、高上限和保持比例：
 
@@ -185,9 +214,9 @@ Tectonic 自动完成多轮排版与 BibTeX。XeLaTeX 启用文献后的编译�
 | `inkline.cls` | 唯一公共加载入口 |
 | `inkline/` | 内部模块与可选字体；和文档类一起复制 |
 | `main.tex` | 示例手册唯一编译入口，选择版式并指定示例资源 |
-| [01-text.tex](sections/01-text.tex) | 类选项、页面、文字、列表、链接、代码 |
+| [01-text.tex](sections/01-text.tex) | 类选项、页面、文字、页内分组、列表、链接、代码 |
 | [02-blocks.tex](sections/02-blocks.tex) | 三类有标题和无标题 Block、注释与来源 |
-| [03-figures.tex](sections/03-figures.tex) | 分栏、插图、图题与交叉引用 |
+| [03-figures.tex](sections/03-figures.tex) | 分栏、单页图片、图题与交叉引用 |
 | [04-tables.tex](sections/04-tables.tex) | 表格、粗体表头、合并单元格 |
 | [05-math-overlays.tex](sections/05-math-overlays.tex) | 公式、定理、逐步展示与内部链接 |
 | [06-references.tex](sections/06-references.tex) | 引文、脚注与文献表 |

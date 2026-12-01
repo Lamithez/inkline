@@ -4,6 +4,26 @@
 % 编号占用固定宽度，小节与章节标题的文字起点对齐。
 \newlength{\ink@tocindent}
 \setlength{\ink@tocindent}{2.4em}
+\newsavebox{\ink@tocentrybox}
+\newcount\ink@tocentrylines
+% 固定基线节奏和首末行的逻辑高度，避免 XeTeX 目录上下文中的行盒度量
+% 差异放大间距。vbox 的参考点在末行基线；调整盒子尺寸不移动文字，亦不裁切。
+% 多行标题仍是正常段落，保留悬挂缩进、超链接与自动换行。
+\newcommand{\ink@tocentry}[1]{%
+  \setbox\ink@tocentrybox=\vbox{%
+    \hsize=\linewidth
+    \parindent=0pt\parskip=0pt
+    \baselineskip=1.2em\lineskiplimit=-\maxdimen
+    \noindent\strut#1\strut\par
+    \global\ink@tocentrylines=\prevgraf}%
+  % 先包一层 hbox，再改外盒尺寸；直接改 vbox 高度会移动其中的文字。
+  \setbox\ink@tocentrybox=\hbox{\box\ink@tocentrybox}%
+  \@tempcnta=\ink@tocentrylines\advance\@tempcnta by-1
+  \@tempdima=1.2em\multiply\@tempdima by\@tempcnta
+  \advance\@tempdima by\ht\strutbox
+  \ht\ink@tocentrybox=\@tempdima
+  \dp\ink@tocentrybox=\dp\strutbox
+  \nointerlineskip\box\ink@tocentrybox}
 \newcommand{\ink@tocnumber}{%
   {\setlength{\fboxsep}{0.22em}%
    \colorbox{AcademicBlue!9!white}{%
@@ -15,16 +35,20 @@
   \par\vskip0.45em
   % 编号背景不参与行高计算，避免不同标题触发不同的基线间距。
   \setbox0=\hbox to\ink@tocindent{\smash{\ink@tocnumber}\hfil}%
-  \hangindent=\wd0\hangafter=1
-  \leavevmode\box0\strut\inserttocsection\par
+  \ink@tocentry{%
+    \hangindent=\ink@tocindent\hangafter=1
+    \box0\inserttocsection}%
   \endgroup}
 \setbeamertemplate{subsection in toc}{%
   \begingroup
-  \par\vskip0.3em\nointerlineskip
-  \leftskip=\ink@tocindent
+  \par
+  \ifnum\inserttocsubsectionnumber=1\relax\nobreak\fi
+  \vskip0.3em\nointerlineskip
   \setbox0=\hbox{{\color{AcademicGray}\inserttocsectionnumber.\inserttocsubsectionnumber}\enspace}%
-  \hangindent=\wd0\hangafter=1
-  \leavevmode\box0\strut\inserttocsubsection\par
+  \ink@tocentry{%
+    \leftskip=\ink@tocindent
+    \hangindent=\wd0\hangafter=1
+    \box0\inserttocsubsection}%
   \endgroup}
 
 \newsavebox{\ink@tocbox}
@@ -44,6 +68,8 @@
 \newcommand{\ink@measuretoc}[3]{%
   \setbox#1=\vbox{%
     \hsize=#2\relax\linewidth=\hsize
+    % Beamer 在章前与目录末尾插入 vfill；目录条目统一使用固定间距。
+    \let\vfill\relax
     % 抵消 Beamer 目录自带的负顶部间距。
     \vskip0.5em\tableofcontents[#3]}}
 

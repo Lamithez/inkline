@@ -1,0 +1,84 @@
+% 间距参数以 em 表达，在使用处按当前字号求值；不改变行距、目录或页码。
+% 导言区可用 \inkspacing{paragraph=0.55em,group=0.9em,...} 局部调整。
+\newcommand{\ink@paragraphgap}{0.55em}
+\newcommand{\ink@groupgap}{0.9em}
+\newcommand{\ink@headinggap}{0.3em}
+\newcommand{\ink@listgap}{0.4em}
+\newcommand{\ink@itemgap}{0.4em}
+\newcommand{\ink@sublistgap}{0.25em}
+\newcommand{\ink@subitemgap}{0.22em}
+\newcommand{\ink@compactitemgap}{0.25em}
+\newcommand{\ink@compactparagraphgap}{0.3em}
+\newcommand{\ink@floatgap}{0.45em}
+\newcommand{\ink@captiongap}{0.4em}
+\newcommand{\ink@annotationgap}{0.35em}
+\define@key{inkspacing}{paragraph}{\def\ink@paragraphgap{#1}}
+\define@key{inkspacing}{group}{\def\ink@groupgap{#1}}
+\define@key{inkspacing}{heading}{\def\ink@headinggap{#1}}
+\define@key{inkspacing}{list}{\def\ink@listgap{#1}}
+\define@key{inkspacing}{item}{\def\ink@itemgap{#1}}
+\define@key{inkspacing}{sublist}{\def\ink@sublistgap{#1}}
+\define@key{inkspacing}{subitem}{\def\ink@subitemgap{#1}}
+\define@key{inkspacing}{compact-item}{\def\ink@compactitemgap{#1}}
+\define@key{inkspacing}{compact-paragraph}{\def\ink@compactparagraphgap{#1}}
+\define@key{inkspacing}{figure}{\def\ink@floatgap{#1}}
+\define@key{inkspacing}{caption}{\def\ink@captiongap{#1}}
+\define@key{inkspacing}{annotation}{\def\ink@annotationgap{#1}}
+\newcommand{\inkspacing}[1]{%
+  \setkeys{inkspacing}{#1}%
+  \setlength{\parskip}{\ink@paragraphgap}%
+  \setlength{\abovecaptionskip}{\ink@captiongap}%
+  \setlength{\belowcaptionskip}{\ink@captiongap}}
+
+% Block 使用较紧的正文与列表；窄栏按实际可用宽度选用紧凑条目间距。
+\newif\ifink@compact
+\newif\ifink@incolumns
+\newif\ifink@columnparrestored
+\AtBeginEnvironment{columns}{\ink@incolumnstrue\ink@columnparrestoredfalse}
+% LaTeX 的 minipage 默认清空段距；只在 columns 内恢复，不介入目录盒子。
+\let\ink@minipagerestore\@minipagerestore
+\def\@minipagerestore{%
+  \ink@minipagerestore
+  \ifink@incolumns
+    \ifink@columnparrestored\else
+      % 仅恢复栏本身；嵌套的标题盒、注释盒维持自己的段距。
+      \ink@columnparrestoredtrue
+      \setlength{\parskip}{\ink@paragraphgap}%
+    \fi
+  \fi}
+\newlength{\ink@fulltextwidth}
+\newcommand{\ink@listsettings}[1]{%
+  \setlength{\partopsep}{0pt}%
+  \setlength{\parsep}{0.15em}%
+  \ifnum#1=1\relax
+    \setlength{\topsep}{\ink@listgap}%
+    \setlength{\itemsep}{\ink@itemgap}%
+    \ifink@compact\setlength{\itemsep}{\ink@compactitemgap}\else
+      \ifdim\linewidth<0.75\ink@fulltextwidth
+        \setlength{\itemsep}{\ink@compactitemgap}%
+      \fi
+    \fi
+  \else
+    \setlength{\topsep}{\ink@sublistgap}%
+    \setlength{\itemsep}{\ink@subitemgap}%
+  \fi}
+\newcommand{\ink@listi}{\leftmargin\leftmargini\ink@listsettings{1}}
+\newcommand{\ink@listii}{\leftmargin\leftmarginii\ink@listsettings{2}}
+\newcommand{\ink@listiii}{\leftmargin\leftmarginiii\ink@listsettings{3}}
+% 字号命令可能重设 \@listi，在 Beamer 选完列表字体、创建列表前恢复参数。
+\newcommand{\ink@preparelist}{%
+  \let\@listi\ink@listi\let\@listI\ink@listi
+  \let\@listii\ink@listii\let\@listiii\ink@listiii}
+\addtobeamertemplate{itemize/enumerate body begin}{\ink@preparelist}{}
+\addtobeamertemplate{itemize/enumerate subbody begin}{\ink@preparelist}{}
+\addtobeamertemplate{itemize/enumerate subsubbody begin}{\ink@preparelist}{}
+\addtobeamertemplate{description body begin}{\ink@preparelist}{}
+% 二、三级列表继承当前位置字号，避免正文、分栏和 Block 中重复缩小。
+\setbeamerfont{itemize/enumerate subbody}{size={}}
+\setbeamerfont{itemize/enumerate subsubbody}{size={}}
+
+% 使用原生 figure/table，统一其外侧距离；不介入表格内容或编号。
+\BeforeBeginEnvironment{figure}{\par\addvspace{\ink@floatgap}}
+\AfterEndEnvironment{figure}{\par\addvspace{\ink@floatgap}}
+\BeforeBeginEnvironment{table}{\par\addvspace{\ink@floatgap}}
+\AfterEndEnvironment{table}{\par\addvspace{\ink@floatgap}}

@@ -1,0 +1,81 @@
+% 单页图片：延后到 Beamer 已完成标题排版时布局，使用实际剩余高度。
+% 用法：普通 frame 中仅放 \inkimage[可选的底部注释]{图片路径}。
+\newif\ifink@imageframe
+\newsavebox{\ink@imagecaptionbox}
+\newsavebox{\ink@imagefootbox}
+\newsavebox{\ink@imagebodybox}
+\newsavebox{\ink@imageanchorbox}
+\newdimen\ink@imagebodyheight
+\newdimen\ink@imageheight
+\newcommand{\ink@imagefile}{}
+\newcommand{\ink@imagecaption}{}
+\AtBeginEnvironment{beamer@frameslide}{\global\ink@imageframefalse}
+\newcommand{\inkimage}[2][]{%
+  \ifbeamer@inframe\else
+    \ClassError{inkline}{inkimage must be inside a frame}{Use one inkimage as the sole body of a normal frame.}%
+  \fi
+  \ifink@imageframe
+    \ClassError{inkline}{Only one inkimage is allowed per frame}{Use a single image as the whole frame body.}%
+  \fi
+  \ifbeamer@autobreak
+    \ClassError{inkline}{inkimage does not support allowframebreaks}{Use a normal single-page frame.}%
+  \fi
+  \ifbeamer@shrink
+    \ClassError{inkline}{inkimage does not support shrink}{The image already adapts to the available space.}%
+  \fi
+  \global\ink@imageframetrue
+  \gdef\ink@imagefile{#2}%
+  \gdef\ink@imagecaption{#1}}
+
+\newcommand{\ink@renderimage}{%
+  % 此时标题已真实排版，包括标题中的脚注；不重复测量标题或执行脚注。
+  \ink@imagebodyheight=\beamer@frametextheight
+  \advance\ink@imagebodyheight by-\beamer@framebottomskip
+  \ifvoid\beamer@footins\else
+    \setbox\ink@imagefootbox=\vbox{\footnoterule\copy\beamer@footins}%
+    \advance\ink@imagebodyheight by-\ht\ink@imagefootbox
+    \advance\ink@imagebodyheight by-\dp\ink@imagefootbox
+    \advance\ink@imagebodyheight by-0.35em
+  \fi
+  % 为舍入误差及 Beamer 的外层装箱留 2pt；不会覆盖页脚或脚注。
+  \advance\ink@imagebodyheight by-2pt
+  \ink@imageheight=\ink@imagebodyheight
+  \setbox\ink@imagecaptionbox=\box\voidb@x
+  \expandafter\ifblank\expandafter{\ink@imagecaption}{}{%
+      \setbox\ink@imagecaptionbox=\vbox{%
+        \color@begingroup
+        \hsize=\textwidth\linewidth=\hsize
+        \parindent=0pt\parskip=0pt\raggedright
+        \ink@citefont\ink@sourcenotesize\color{AcademicGray}%
+        \noindent\strut\ink@imagecaption\strut\par
+        \color@endgroup}%
+      \advance\ink@imageheight by-\ht\ink@imagecaptionbox
+      \advance\ink@imageheight by-\dp\ink@imagecaptionbox
+      \advance\ink@imageheight by-0.4em}
+  \ifdim\ink@imageheight<1pt
+    \ClassError{inkline}{No space remains for inkimage}{Shorten the title or footnotes.}%
+  \fi
+  \setbox\ink@imagebodybox=\vbox to\ink@imagebodyheight{%
+    \boxmaxdepth=0pt
+    \offinterlineskip
+    \vfil
+    \hbox to\textwidth{\hfil
+      \includegraphics[width=\textwidth,height=\ink@imageheight,keepaspectratio]{\ink@imagefile}%
+      \hfil}%
+    \vfil
+    \ifvoid\ink@imagecaptionbox\else
+      \vskip0.4em\box\ink@imagecaptionbox
+    \fi}%
+  % Beamer 会 unvbox 正文；再包一层固定盒，防止页底的 fill 胶水吞掉
+  % 图片区域内部的居中留白。保留原空正文中的导航目标和标签。
+  \setbox\ink@imageanchorbox=\vbox to0pt{\unvbox\beamer@framebox\vss}%
+  \ht\ink@imageanchorbox=0pt\dp\ink@imageanchorbox=0pt
+  \setbox\beamer@framebox=\vbox{%
+    \offinterlineskip\box\ink@imageanchorbox
+    \hbox{\box\ink@imagebodybox}}}
+
+% 在 Beamer 计算 frametextheight 之后、组装标题和正文之前运行。
+\patchcmd{\endbeamer@frameslide}{\ifbeamer@shrink}{%
+  \ifink@imageframe\ink@renderimage\fi
+  \ifbeamer@shrink
+}{}{\ClassError{inkline}{Cannot install inkimage layout hook}{The Beamer frame layout implementation has changed.}}

@@ -26,7 +26,7 @@
 \newsavebox{\ink@notebox}
 \newlength{\ink@noteheight}
 \newcommand{\inknote}[1]{%
-  \par\smallskip\begingroup
+  \par\addvspace{\ink@annotationgap}\begingroup
   \setlength{\parskip}{0pt}%
   \noindent\begin{minipage}{\linewidth}
     \small\rmfamily\mdseries\upshape
@@ -48,9 +48,9 @@
       \pgfusepath{fill}%
       \pgftext[left,bottom,at={\pgfpoint{\dimexpr0.55em+0.8pt\relax}{0.45em}}]{\usebox{\ink@notebox}}%
     \end{pgfpicture}%
-  \end{minipage}\par\endgroup\smallskip}
+  \end{minipage}\par\endgroup\addvspace{\ink@annotationgap}}
 
 % 图表出处或短来源说明；字体和颜色由局部分组限定。
 \newcommand{\inksource}[1]{%
-  \par\smallskip
+  \par\addvspace{\ink@annotationgap}%
   {\raggedright\ink@sourcenotesize\ink@citefont\color{AcademicGray}#1\par}}

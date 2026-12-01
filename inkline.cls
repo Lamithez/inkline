@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{inkline}[2026/10/19 Inkline Chinese presentation class]
+\ProvidesClass{inkline}[2026/12/01 Inkline Chinese presentation class]
 
 \RequirePackage{iftex}
 \ifXeTeX\else
@@ -29,10 +29,13 @@
 \input{inkline/fonts.tex}
 \input{inkline/base.tex}
 \input{inkline/colors.tex}
+\input{inkline/spacing.tex}
 \input{inkline/layout.tex}
 \input{inkline/toc.tex}
 \input{inkline/blocks.tex}
 \input{inkline/commands.tex}
+\input{inkline/images.tex}
 \ink@applystyle
-\setlength{\parskip}{0.5em}
+\setlength{\ink@fulltextwidth}{\dimexpr\paperwidth-2\ink@margin\relax}
+\inkspacing{}
 \endinput

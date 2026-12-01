@@ -73,8 +73,7 @@
 % 图表编号
 \setbeamertemplate{caption}[numbered]
 % 图表采用相同的题注间距；图表专属来源在对应 figure/table 内排版。
-\setlength{\abovecaptionskip}{0.45em}
-\setlength{\belowcaptionskip}{0.35em}
+% 题注及图表外侧间距由 spacing.tex 统一管理。
 
 % -----------------------------------------------------------------------------
 % 2. 列表模板
@@ -84,9 +83,25 @@
 \setbeamertemplate{itemize item}{\small\textbullet}
 \setbeamertemplate{itemize subitem}{\textendash}
 
-% 单栏短要点：适度下移起点并拉开条目，不影响目录、双栏与块内列表。
+% 公开的轻量页内层级：标题不装箱，不妨碍 frame 自动续页。
+\setbeamerfont{ink heading}{family=\sffamily,series=\bfseries,shape=\upshape}
+\setbeamercolor{ink heading}{fg=Ink}
+\newcommand{\inkheading}[1]{%
+  \par\addvspace{\ink@groupgap}%
+  \begingroup
+    \setlength{\parskip}{0pt}%
+    \noindent{\usebeamerfont{ink heading}\usebeamercolor[fg]{ink heading}\strut#1}\par
+  \endgroup
+  % 后续正文会加入自身 parskip，先扣除，避免标题后两套间距叠加。
+  \nobreak\vskip\dimexpr\ink@headinggap-\parskip\relax
+  \@afterheading\ignorespaces}
+\newenvironment{inkgroup}[1]{%
+  \inkheading{#1}\ignorespaces
+}{\par\ignorespacesafterend}
+
+% 宽松有序要点；标准 itemize/enumerate 已有分级间距，无须手工插空行。
 \newenvironment{inkpoints}{%
-  \par\vspace{0.12cm}%
+  \par
   \begin{enumerate}\setlength{\itemsep}{0.55em}%
 }{\end{enumerate}}
 

@@ -5,12 +5,15 @@
 \newif\ifink@untitledblock
 
 \newcommand{\ink@blockcolors}[1]{%
-  \setlength{\parskip}{0.3em}%
+  \ink@compacttrue
+  \setlength{\parskip}{\ink@compactparagraphgap}%
   \setbeamercolor{local structure}{use={block title#1},fg=block title#1.bg}%
   \setbeamercolor{alerted text}{use={block title#1},fg=block title#1.bg}}
 
 \newcommand{\ink@blockbegin}[1]{%
-  \par\vskip\medskipamount
+  \par\addvspace{\ink@listgap}%
+  % 外侧段落本身还会加入 parskip；扣除它，避免与块间距叠加。
+  \vskip-\parskip
   \noindent\hspace*{4bp}%
   \begin{minipage}{\dimexpr\linewidth-8bp\relax}
     \setlength{\ink@blockinnerwidth}{\dimexpr\linewidth-2\ink@blockpadding\relax}%
@@ -29,6 +32,7 @@
     \usebeamerfont{block body#1}\ink@blockcolors{#1}%
     \noindent\hspace*{\ink@blockpadding}%
     \begin{minipage}{\ink@blockinnerwidth}
+      \setlength{\parskip}{\ink@compactparagraphgap}%
       \vspace*{0.6ex}}
 
 \newcommand{\ink@blockend}{%
@@ -39,7 +43,7 @@
     \else
       \end{beamerboxesrounded}%
     \fi
-  \end{minipage}\par\vskip\smallskipamount}
+  \end{minipage}\par\addvspace{\ink@listgap}}
 
 \setbeamertemplate{block begin}{\ink@blockbegin{}}
 \setbeamertemplate{block end}{\ink@blockend}
