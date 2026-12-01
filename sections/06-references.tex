@@ -32,6 +32,8 @@
 % 普通脚注用 footnote，整条文献用 footcite；文献键来自 references.bib。
 \begin{frame}{脚注式引用}
   \begin{itemize}
+    % 三条脚注需要额外空间，略收紧此页的条目间距。
+    \setlength{\itemsep}{0.3em}
     \item 作者 + 年份：此处引用一条工作\footnote{\citeauthor{example2026},
       \citeyear{example2026}.}。
     \item 作者 + 标题 + 年份：此处引用另一条工作\footnote{\citeauthor{example2026},
