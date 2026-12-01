@@ -11,13 +11,13 @@
 \newif\ifink@bundledfonts
 \ink@bundledfontstrue
 \newcommand{\ink@checkfont}[1]{\IfFileExists{inkline/fonts/#1}{}{\ink@bundledfontsfalse}}
-\forcsvlist{\ink@checkfont}{SourceHanSerifCN-Regular.otf,SourceHanSerifCN-Bold.otf,SourceHanSansCN-Regular.otf,SourceHanSansCN-Bold.otf}
+\forcsvlist{\ink@checkfont}{SourceHanSerifSC-Regular.otf,SourceHanSerifSC-Bold.otf,SourceHanSansCN-Regular.otf,SourceHanSansCN-Bold.otf}
 \ifink@bundledfonts
   % 完整思源字体：衬线、无衬线与中文等宽族
-  \setCJKmainfont{SourceHanSerifCN-Regular.otf}[Path=inkline/fonts/,
-    BoldFont=SourceHanSerifCN-Bold.otf,
+  \setCJKmainfont{SourceHanSerifSC-Regular.otf}[Path=inkline/fonts/,
+    BoldFont=SourceHanSerifSC-Bold.otf,
     ItalicFont=FandolKai-Regular.otf,ItalicFeatures={Path=},
-    BoldItalicFont=SourceHanSerifCN-Bold.otf]%
+    BoldItalicFont=SourceHanSerifSC-Bold.otf]%
   \setCJKsansfont{SourceHanSansCN-Regular.otf}[Path=inkline/fonts/,
     BoldFont=SourceHanSansCN-Bold.otf,
     ItalicFont=FandolKai-Regular.otf,ItalicFeatures={Path=},
